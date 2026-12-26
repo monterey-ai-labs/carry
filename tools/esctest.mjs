@@ -1,0 +1,23 @@
+// Esc mid-round: the menu's first button says 'Back to the round' and returns to the same hole and shot.
+import { chromium } from 'playwright-core';
+const out = process.argv[2] || '/tmp/esc';
+const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--headless=new', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+const errs = []; page.on('pageerror', e => errs.push(e.message));
+await page.goto('http://127.0.0.1:5199/?speed=6');
+await page.waitForFunction(() => window.__game?.ready && window.__game.game.state === 'menu', null, { timeout: 120000 });
+await page.click('[data-act=round]');
+await page.waitForFunction(() => window.__game.game.state === 'aim' || window.__game.game.state === 'preview', null, { timeout: 60000 });
+await page.evaluate(() => { const g = window.__game.game; if (g.state === 'preview') g.endPreview(); });
+await page.waitForFunction(() => window.__game.game.state === 'aim', null, { timeout: 30000 });
+await page.evaluate(() => window.__game.game.autoShot(0.25));
+await page.waitForFunction(() => window.__game.game.state === 'aim', null, { timeout: 60000 });
+const before = await page.evaluate(() => [window.__game.game.hole.n, window.__game.game.strokes, window.__game.game.ballPos.toArray().map(v => +v.toFixed(2))]);
+await page.keyboard.press('Escape'); await page.waitForTimeout(800);
+console.log('BUTTON', await page.evaluate(() => document.querySelector('[data-act=resume]').innerText.replace(/\n/g, ' / ')));
+await page.screenshot({ path: `${out}_menu.png` });
+await page.click('[data-act=resume]'); await page.waitForTimeout(800);
+const after = await page.evaluate(() => [window.__game.game.hole.n, window.__game.game.strokes, window.__game.game.ballPos.toArray().map(v => +v.toFixed(2)), window.__game.menu.visible, document.body.classList.contains('inmenu')]);
+console.log('BEFORE', JSON.stringify(before), 'AFTER', JSON.stringify(after));
+console.log('ERRORS', errs.length, errs.slice(0, 4));
+await browser.close();

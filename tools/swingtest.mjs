@@ -1,0 +1,21 @@
+// Two-tap swing with real Space presses: tap, wait <ms>, tap; prints power, state, carry. node tools/swingtest.mjs <out.png> [ms]
+import { chromium } from 'playwright-core';
+const [out = '/tmp/swing.png', ms = '1000'] = process.argv.slice(2);
+const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--headless=new', '--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+const errs = []; page.on('pageerror', e => errs.push(e.message));
+await page.goto('http://127.0.0.1:5199/?hole=1');
+await page.waitForFunction(() => window.__game?.ready, null, { timeout: 120000 });
+await page.evaluate(() => { const g = window.__game.game; if (g.state === 'preview') g.endPreview(); });
+await page.waitForFunction(() => window.__game.game.state === 'aim', null, { timeout: 30000 });
+await page.waitForTimeout(800);
+await page.keyboard.press('Space');
+await page.waitForTimeout(+ms * 0.6); await page.screenshot({ path: out });
+await page.waitForTimeout(+ms * 0.4);
+await page.keyboard.press('Space');
+await page.waitForTimeout(300);
+console.log('AFTER', JSON.stringify(await page.evaluate(() => { const g = window.__game.game; return { state: g.state, power: +g.meter.power.toFixed(3) }; })));
+await page.waitForFunction(() => window.__game.game.state === 'rest' || window.__game.game.state === 'aim', null, { timeout: 60000 }).catch(() => {});
+console.log('SHOT', JSON.stringify(await page.evaluate(() => { const g = window.__game.game; return { strokes: g.strokes, carryYd: Math.round(g.shot.carry / 0.9144), totalYd: Math.round(g.shot.total / 0.9144) }; })));
+console.log('ERRORS', errs.length, errs.slice(0, 3));
+await browser.close();

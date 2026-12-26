@@ -1,0 +1,12 @@
+.work/
+node_modules/
+dist/
+release/
+web/
+tools/web/assets.json
+__pycache__/
+.DS_Store
+*.zip
+data/
+!data/dsm/README.md
+assets-src/**/dl/
