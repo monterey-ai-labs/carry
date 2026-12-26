@@ -4,7 +4,7 @@ Play all 18 holes at Pebble Beach. Start on the seventh, 108 yards downhill with
 
 **[Play it](https://monterey-ai-labs.github.io/carry/)** · **[On OpenToken](https://opentoken2.vercel.app/p/carry)**
 
-This is the full game by [Graham Goodhart](https://github.com/bggprogramming): the course, the ball physics, the golfer, local play for up to four people and the Mac app. The page here is made for a computer with a keyboard and downloads about 230 MB. On a phone, play it on OpenToken.
+This is the full game by [Graham Goodhart](https://github.com/bggprogramming): the course, the ball physics, the golfer, local play for up to four people and the Mac app. The page here is made for a computer with a keyboard and downloads about 230 MB. Phones are sent to the touch version on OpenToken.
 
 Want to change something? Fork it and open a pull request. If it works in the browser, it merges by itself and is live a couple of minutes later. More in [AGENTS.md](AGENTS.md).
 

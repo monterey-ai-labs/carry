@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
 <title>Carry — Pebble Beach</title>
+<script>
+// This page needs a keyboard. OpenToken has a version with touch buttons.
+if (self === top && matchMedia('(pointer: coarse)').matches && !matchMedia('(any-pointer: fine)').matches)
+  location.replace('https://opentoken2.vercel.app/#idea/carry/play')
+</script>
 <script type="importmap">
 { "imports": { "three": "./lib/three/build/three.module.js", "three/examples/jsm/": "./lib/three/examples/jsm/" } }
 </script>

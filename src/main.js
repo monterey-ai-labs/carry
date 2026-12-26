@@ -325,6 +325,7 @@ async function boot() {
   window.__game.shadowCam = shadowCam;
   attachCloudShadows(scene);
   function frame() {
+    requestAnimationFrame(frame);   // first, so one bad frame doesn't stop the game
     clock.update();
     const dt = Math.min(clock.getDelta(), 0.05);
     if (fly.on) flyover(dt);
@@ -384,7 +385,6 @@ async function boot() {
     hudT += dt;
     if (hudT > 0.25 && !debugView && game.state === 'aim') { hudT = 0; game.updateHud(); }
     window.__game.frames = frames;
-    requestAnimationFrame(frame);
   }
   Object.assign(window.__game, { course, terrain, sky, ocean, csm, game, hud, trees, grass, post, rocks, golfer, ground, birds, audio, npcs });
   frame();
